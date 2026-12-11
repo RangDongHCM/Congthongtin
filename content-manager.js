@@ -2970,8 +2970,7 @@ Chi tiết: ${sessionsStr}`;
                 </div>
                 <p><b>Kính gửi:</b> Ban giám hiệu Trường ${schoolSettings.schoolName}; Giáo viên chủ nhiệm và Giáo viên bộ môn lớp <b>${cName}</b>.</p>
                 <p>Tôi tên là: <b>${parName}</b> — Phụ huynh của em: <b>${stuName}</b> (Lớp ${cName}).</p>
-                <p>Nay tôi làm đơn này xin phép cho cháu: ${bodyDetail.replace(/
-/g, '<br>')}</p>
+                <p>Nay tôi làm đơn này xin phép cho cháu: ${String(bodyDetail || '').split('\n').join('<br>')}</p>
                 <p>Lý do: ${reason}</p>
                 <p>Gia đình cam đoan nhắc nhở cháu chép bài và học bài đầy đủ. Xin chân thành cảm ơn!</p>
                 <div style="text-align:right; margin-top:24px;">
