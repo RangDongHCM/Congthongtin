@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gvcn-ph-offline-pwa-v14';
+const CACHE_NAME = 'gvcn-ph-offline-pwa-v16';
 
 const LOCAL_ASSETS = [
   './',
@@ -21,7 +21,13 @@ const EXTERNAL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(LOCAL_ASSETS);
+      await Promise.allSettled(
+        LOCAL_ASSETS.map((url) =>
+          fetch(url, { cache: 'no-store' })
+            .then((res) => { if (res && res.ok) return cache.put(url, res); })
+            .catch(() => {})
+        )
+      );
       await Promise.allSettled(
         EXTERNAL_ASSETS.map((url) =>
           fetch(url, { mode: 'cors' })
@@ -46,6 +52,29 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  const url = new URL(event.request.url);
+  const isHtmlRequest =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/');
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match('./app.html'))
+        )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
@@ -59,11 +88,7 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match('./app.html');
-          }
-        });
+        .catch(() => undefined);
     })
   );
 });
