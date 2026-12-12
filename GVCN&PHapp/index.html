@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý & Liên Lạc GVCN – PH</title>
+    <meta name="theme-color" content="#0369a1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GVCN • PH">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="icon" type="image/png" href="./icon-192.png">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100dvh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #dbeafe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #0f172a;
+        }
+        .install-card {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #bae6fd;
+            border-radius: 28px;
+            padding: 36px 26px 28px 26px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(2, 132, 199, 0.18);
+            backdrop-filter: blur(12px);
+        }
+        .app-icon {
+            width: 112px;
+            height: 112px;
+            border-radius: 25px;
+            box-shadow: 0 12px 26px rgba(3, 105, 161, 0.25);
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+        .app-title {
+            font-size: 1.32rem;
+            font-weight: 800;
+            line-height: 1.35;
+            color: #0369a1;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 26px;
+        }
+        .btn-install {
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            padding: 15px 20px;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-install:active {
+            transform: scale(0.98);
+        }
+        .ios-guide {
+            display: none;
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: #f0f9ff;
+            border: 1px dashed #38bdf8;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            color: #0c4a6e;
+            text-align: left;
+        }
+        .open-web-link {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748b;
+            text-decoration: none;
+        }
+        .open-web-link:hover {
+            color: #0284c7;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <main class="install-card">
+        <img src="./icon-512.png" alt="Logo GVCN - PH" class="app-icon">
+        <h1 class="app-title">Quản Lý &amp; Liên Lạc<br>GVCN – Phụ Huynh</h1>
+
+        <button type="button" id="btnInstallApp" class="btn-install">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Tải ứng dụng về máy</span>
+        </button>
+
+        <div id="iosGuideBox" class="ios-guide"></div>
+
+        <a href="./app.html" class="open-web-link">Mở trực tiếp trên trình duyệt →</a>
+    </main>
+
+    <script>
+        // Nếu đã cài đặt và mở từ màn hình chính, chuyển thẳng vào app.html
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            window.location.replace('./app.html');
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        let deferredPrompt = null;
+        const btnInstall = document.getElementById('btnInstallApp');
+        const guideBox = document.getElementById('iosGuideBox');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        btnInstall.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredPrompt = null;
+                }
+                return;
+            }
+
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            guideBox.style.display = 'block';
+            if (isIos) {
+                guideBox.innerHTML = '<strong>Trên iPhone / iPad (Safari):</strong><br>1. Bấm biểu tượng <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới cùng.<br>2. Chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>.';
+            } else {
+                guideBox.innerHTML = '<strong>Hướng dẫn cài đặt nhanh:</strong><br>Bấm biểu tượng <b>⋮</b> (góc trên bên phải trình duyệt) → chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.';
+            }
+        });
+    </script>
+</body>
+</html>
